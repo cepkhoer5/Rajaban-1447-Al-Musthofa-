@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi Rajaban 1447H - Citarum</title>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #e0e0e0; margin: 0; padding: 0; }
+        
+        /* AREA YANG AKAN DICETAK/GAMBAR */
+        #areaCetak { 
+            background: white; 
+            max-width: 800px; 
+            margin: 20px auto; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2); 
+            border-radius: 8px;
+            overflow: hidden; 
+        }
+        
+        /* HEADER */
+        .header { 
+            background: linear-gradient(135deg, #0f6e36 0%, #4caf50 100%); 
+            color: white; 
+            padding: 25px; 
+            text-align: center; 
+            border-bottom: 5px solid #FFD700; /* Garis Emas */
+            position: relative; 
+        }
+        .logo-icon { font-size: 30px; animation: float 3s ease-in-out infinite; display: inline-block; }
+        .logo-main { font-size: 26px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; margin: 5px 0; text-shadow: 2px 2px 4px rgba(0,0,0,0.5); }
+        .sub-logo { font-size: 16px; font-style: italic; opacity: 0.9; }
+        .status-online { 
+            font-size: 11px; background: #fff; color: #006400; 
+            padding: 3px 10px; border-radius: 15px; 
+            position: absolute; top: 15px; right: 15px; 
+            font-weight: bold; box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        @keyframes float { 0% { transform: translateY(0px); } 50% { transform: translateY(-5px); } 100% { transform: translateY(0px); } }
+
+        /* RUNNING TEXT */
+        .running-wrapper { background: #222; color: #ffeb3b; padding: 8px; font-size: 14px; white-space: nowrap; overflow: hidden; }
+        marquee { font-style: italic; }
+
+        /* CONTENT */
+        .content { padding: 20px 30px; }
+        
+        /* FORM INPUT */
+        .form-box { 
+            background: #f1f8e9; border: 1px dashed #4caf50; 
+            padding: 15px; margin-bottom: 20px; border-radius: 8px; 
+            display: flex; gap: 10px; flex-wrap: wrap; 
+        }
+        input, select { padding: 12px; border: 1px solid #ccc; border-radius: 5px; flex: 1; font-size: 14px; }
+        button { padding: 12px 20px; border: none; border-radius: 5px; cursor: pointer; color: white; font-weight: bold; transition: 0.2s; }
+        button:hover { opacity: 0.9; transform: scale(1.02); }
+        .btn-add { background: #2e7d32; flex-basis: 100px; } 
+        .btn-del { background: #c62828; color: white; padding: 4px 8px; border-radius: 4px; font-size: 12px; }
+        
+        /* SHARE PANEL */
+        .panel-share { max-width: 800px; margin: 0 auto 50px auto; text-align: center; padding: 10px; }
+        .btn-share { margin: 5px; padding: 12px 25px; border-radius: 50px; font-size: 14px; display: inline-flex; align-items: center; gap: 8px; color: white; border: none; cursor: pointer; box-shadow: 0 3px 5px rgba(0,0,0,0.2); }
+        .share-pdf { background: #b71c1c; } 
+        .share-img { background: #5e35b1; } 
+        .share-wa { background: #25d366; }
+
+        /* TABLE */
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 14px; }
+        th { background: #1b5e20; color: white; padding: 12px; text-align: left; }
+        td { border: 1px solid #ddd; padding: 10px; vertical-align: middle; }
+        tr:nth-child(even) { background-color: #f9f9f9; }
+        .masuk { color: #2e7d32; font-weight: bold; } 
+        .keluar { color: #c62828; font-weight: bold; }
+        
+        /* TTD */
+        .ttd-area { display: flex; justify-content: space-between; margin-top: 50px; padding: 0 40px; text-align: center; }
+        .ttd-box { margin-top: 70px; font-weight: bold; text-decoration: underline; text-transform: uppercase; }
+        
+        /* LOADING & NOTIF */
+        #loading { text-align: center; color: #006400; display: none; margin: 10px 0; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div id="areaCetak">
+        <div class="header">
+            <span class="status-online">● ONLINE</span>
+            <div class="logo-icon">🕌</div>
+            <div class="logo-main">RAJABAN 1447 H</div>
+            <div class="sub-logo">Musola Al Mustofa - Citarum</div>
+            <div style="font-size: 12px; margin-top: 5px; opacity: 0.9;">Laporan Keuangan Infaq & Isra Mi'raj</div>
+        </div>
+
+        <div class="running-wrapper" data-html2canvas-ignore="true">
+            <marquee behavior="scroll" direction="left">
+                QS. Al-Isra:1 "Maha Suci Allah yang telah memperjalankan hamba-Nya..." || 
+                QS. Al-Baqarah:261 "Perumpamaan (nafkah yang dikeluarkan oleh) orang-orang yang menafkahkan hartanya di jalan Allah..." || 
+                Mari berlomba-lomba dalam kebaikan.
+            </marquee>
+        </div>
+
+        <div class="content">
+            <div class="form-box" data-html2canvas-ignore="true">
+                <input type="text" id="ket" placeholder="Keterangan (Contoh: Hamba Allah / Belanja Konsumsi)" required>
+                <select id="tipe">
+                    <option value="in">Uang Masuk (+)</option>
+                    <option value="out">Uang Keluar (-)</option>
+                </select>
+                <input type="number" id="jml" placeholder="Nominal (Rp)" required>
+                <button class="btn-add" onclick="tambahData()">SIMPAN</button>
+            </div>
+
+            <div id="loading">Sedang menghubungkan ke Server...</div>
+
+            <h3 style="text-align:center; text-decoration: underline; margin-bottom: 5px;">LAPORAN KEUANGAN</h3>
+            <p style="text-align: center; font-size: 12px; margin-top: 0; color: #666;">Update Realtime</p>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th width="5%">No</th>
+                        <th>Tanggal</th>
+                        <th>Uraian</th>
+                        <th width="15%">Masuk</th>
+                        <th width="15%">Keluar</th>
+                        <th width="5%" data-html2canvas-ignore="true">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="tbody">
+                    </tbody>
+                <tfoot>
+                    <tr style="background: #e8f5e9; font-weight: bold; font-size: 16px;">
+                        <td colspan="3" style="text-align: right; padding-right: 15px;">TOTAL SALDO:</td>
+                        <td colspan="2" id="totalSaldo" style="color: #000;">Rp 0</td>
+                        <td data-html2canvas-ignore="true"></td>
+                    </tr>
+                </tfoot>
+            </table>
+
+            <div class="ttd-area">
+                <div>
+                    <p>Mengetahui,<br>Ketua Panitia</p>
+                    <div class="ttd-box">KHOERUDDIN</div>
+                </div>
+                <div>
+                    <p>Citarum, <span id="tglCetak"></span><br>Bendahara</p>
+                    <div class="ttd-box">NOVRIZAL</div>
+                </div>
+            </div>
+            <br>
+        </div>
+    </div>
+
+    <div class="panel-share">
+        <h3>Menu Berbagi</h3>
+        <button class="btn-share share-img" onclick="unduhGambar()">🖼️ Simpan Gambar</button>
+        <button class="btn-share share-pdf" onclick="window.print()">📄 Cetak PDF</button>
+        <button class="btn-share share-wa" onclick="shareWA()">📱 Share WhatsApp</button>
+        <p style="font-size:12px; color: #777; margin-top: 15px;">
+            *Aplikasi ini terhubung ke Server Rajaban 1447 Citarum.<br>
+            Data tersimpan permanen & aman.
+        </p>
+    </div>
+
+    <script>
+        // === KONFIGURASI FIREBASE (SESUAI DATA BAPAK) ===
+        const firebaseConfig = {
+          apiKey: "AIzaSyDyVjn4l5u41g6eh-tbIu_DpxOQbyhtYGg",
+          authDomain: "rajaban-1447citarum.firebaseapp.com",
+          // URL Database (Otomatis mendeteksi lokasi Singapore/Default)
+          databaseURL: "https://rajaban-1447citarum-default-rtdb.asia-southeast1.firebasedatabase.app", 
+          projectId: "rajaban-1447citarum",
+          storageBucket: "rajaban-1447citarum.firebasestorage.app",
+          messagingSenderId: "1029308383436",
+          appId: "1:1029308383436:web:159a052c192ea5979b0269",
+          measurementId: "G-NXBM1MD3JV"
+        };
+
+        // Inisialisasi Firebase & Cek Koneksi
+        let dbRef;
+        try {
+            firebase.initializeApp(firebaseConfig);
+            const database = firebase.database();
+            dbRef = database.ref('keuangan_rajaban'); // Nama Folder di Database
+            console.log("Firebase Terhubung!");
+        } catch (error) {
+            alert("Gagal terhubung ke Google Firebase. Cek koneksi internet.");
+            console.error(error);
+        }
+
+        // Set Tanggal Hari Ini
+        const tglElement = document.getElementById('tglCetak');
+        tglElement.innerText = new Date().toLocaleDateString('id-ID', {day: 'numeric', month: 'long', year: 'numeric'});
+
+        // === FUNGSI 1: BACA DATA (REALTIME DARI SERVER) ===
+        document.getElementById('loading').style.display = 'block';
+        
+        if (dbRef) {
+            dbRef.on('value', (snapshot) => {
+                document.getElementById('loading').style.display = 'none';
+                const data = snapshot.val();
+                const tbody = document.getElementById('tbody');
+                tbody.innerHTML = ''; // Bersihkan tabel sebelum isi ulang
+                
+                let saldo = 0;
+                let nomor = 1;
+
+                if(data) {
+                    // Loop data dari server
+                    Object.keys(data).forEach((key) => {
+                        const item = data[key];
+                        const row = tbody.insertRow();
+                        
+                        // Hitung Saldo
+                        if(item.tipe == 'in') saldo += item.jml; 
+                        else saldo -= item.jml;
+
+                        // Isi Baris Tabel
+                        row.innerHTML = `
+                            <td>${nomor++}</td>
+                            <td>${item.tgl}</td>
+                            <td>${item.ket}</td>
+                            <td class="masuk">${item.tipe == 'in' ? formatRp(item.jml) : '-'}</td>
+                            <td class="keluar">${item.tipe == 'out' ? formatRp(item.jml) : '-'}</td>
+                            <td data-html2canvas-ignore="true" style="text-align:center;">
+                                <button class="btn-del" onclick="hapusData('${key}')">X</button>
+                            </td>
+                        `;
+                    });
+                }
+                document.getElementById('totalSaldo').innerText = formatRp(saldo);
+            }, (error) => {
+                document.getElementById('loading').innerText = "Gagal memuat data. Cek Rules Database.";
+                console.error(error);
+            });
+        }
+
+        // === FUNGSI 2: TAMBAH DATA (KIRIM KE SERVER) ===
+        function tambahData() {
+            const ket = document.getElementById('ket').value;
+            const tipe = document.getElementById('tipe').value;
+            const jml = parseFloat(document.getElementById('jml').value);
+
+            if(!ket || !jml) return alert("Mohon isi keterangan dan nominal uang!");
+
+            // Kirim data ke Firebase
+            dbRef.push({
+                tgl: new Date().toLocaleDateString('id-ID'),
+                ket: ket,
+                tipe: tipe,
+                jml: jml,
+                timestamp: firebase.database.ServerValue.TIMESTAMP 
+            }).then(() => {
+                // Jika sukses
+                document.getElementById('ket').value = '';
+                document.getElementById('jml').value = '';
+                // Data akan muncul otomatis karena fungsi 'on value' di atas
+            }).catch((error) => {
+                alert("Gagal menyimpan: " + error.message);
+            });
+        }
+
+        // === FUNGSI 3: HAPUS DATA ===
+        function hapusData(key) {
+            if(confirm("Apakah Anda yakin ingin menghapus data ini dari Server?")) {
+                dbRef.child(key).remove();
+            }
+        }
+
+        // === FUNGSI UTILITAS (FORMAT RP, SHARE, GAMBAR) ===
+        function formatRp(angka) {
+            return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(angka);
+        }
+
+        function unduhGambar() {
+            window.scrollTo(0,0);
+            const element = document.getElementById("areaCetak");
+            // html2canvas untuk screenshot div
+            html2canvas(element, { 
+                scale: 2, // Resolusi tinggi
+                backgroundColor: "#ffffff",
+                useCORS: true 
+            }).then(canvas => {
+                let link = document.createElement("a");
+                link.download = "Laporan_Rajaban_AlMustofa.jpg";
+                link.href = canvas.toDataURL("image/jpeg", 1.0);
+                link.click();
+            });
+        }
+
+        function shareWA() {
+            let total = document.getElementById('totalSaldo').innerText;
+            let text = `*Laporan Keuangan Rajaban 1447H*\n*Musola Al Mustofa Citarum*\n\nSaldo Saat Ini: ${total}\n\nSilakan cek aplikasi untuk detail transaksi.`;
+            window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+        }
+    </script>
+</body>
+</html>
